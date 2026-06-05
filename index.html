@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours Systèmes Photovoltaïques — Carlos Yfrazin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #E8A838;
+    --gold-light: #F5C96A;
+    --gold-dark: #B07D1A;
+    --sun: #FF6B00;
+    --deep: #0A0F1E;
+    --navy: #0D1B3E;
+    --blue-mid: #1A3A6B;
+    --sky: #1B6CA8;
+    --sky-light: #4DA8DA;
+    --cream: #F7F2E8;
+    --text: #1C1C2E;
+    --muted: #6B7280;
+    --white: #FFFFFF;
+    --border: rgba(232,168,56,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ===== HERO COVER ===== */
+  .hero {
+    background: linear-gradient(160deg, var(--deep) 0%, var(--navy) 40%, var(--blue-mid) 75%, #1a4a7a 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 60px 20px;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(232,168,56,0.18) 0%, transparent 70%),
+      radial-gradient(circle at 10% 80%, rgba(77,168,218,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 90% 20%, rgba(255,107,0,0.10) 0%, transparent 40%);
+  }
+
+  /* Sun rays animation */
+  .sun-rays {
+    position: absolute;
+    top: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 500px;
+    height: 500px;
+    opacity: 0.12;
+    animation: rotateRays 40s linear infinite;
+  }
+
+  .sun-rays::before, .sun-rays::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(rgba(232,168,56,0.8) 0deg 8deg, transparent 8deg 20deg);
+    border-radius: 50%;
+  }
+
+  .sun-rays::after {
+    transform: rotate(10deg);
+    opacity: 0.5;
+  }
+
+  @keyframes rotateRays {
+    to { transform: translateX(-50%) rotate(360deg); }
+  }
+
+  .grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(77,168,218,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77,168,218,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(232,168,56,0.15);
+    border: 1px solid rgba(232,168,56,0.4);
+    color: var(--gold-light);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 6px 20px;
+    border-radius: 2px;
+    margin-bottom: 32px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .hero-sun-icon {
+    font-size: 5rem;
+    margin-bottom: 24px;
+    display: block;
+    animation: fadeDown 0.9s ease 0.1s both, pulseSun 4s ease-in-out 1s infinite;
+    filter: drop-shadow(0 0 30px rgba(232,168,56,0.6));
+  }
+
+  @keyframes pulseSun {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(232,168,56,0.5)); }
+    50% { filter: drop-shadow(0 0 50px rgba(255,107,0,0.8)); }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.1;
+    animation: fadeDown 1s ease 0.2s both;
+    text-shadow: 0 4px 40px rgba(0,0,0,0.5);
+  }
+
+  .hero h1 span {
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-subtitle {
+    font-family: 'Source Serif 4', serif;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: rgba(255,255,255,0.7);
+    margin: 24px 0 40px;
+    font-style: italic;
+    animation: fadeDown 1s ease 0.35s both;
+  }
+
+  .author-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(232,168,56,0.3);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    padding: 28px 40px;
+    display: inline-block;
+    animation: fadeDown 1s ease 0.5s both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .author-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+  }
+
+  .author-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .author-titles {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 40px;
+    animation: fadeDown 1s ease 0.65s both;
+  }
+
+  .tag {
+    background: rgba(77,168,218,0.15);
+    border: 1px solid rgba(77,168,218,0.3);
+    color: var(--sky-light);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.4);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .scroll-hint::after {
+    content: '↓';
+    display: block;
+    text-align: center;
+    margin-top: 4px;
+    font-size: 1.2rem;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== SIDEBAR NAV ===== */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--navy);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold-dark) var(--navy);
+  }
+
+  .sidebar-logo {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid rgba(232,168,56,0.2);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-logo span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-logo p {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.8rem;
+    font-style: italic;
+  }
+
+  .nav-chapter {
+    display: block;
+    padding: 10px 24px;
+    color: rgba(255,255,255,0.55);
+    text-decoration: none;
+    font-size: 0.83rem;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    line-height: 1.4;
+  }
+
+  .nav-chapter:hover, .nav-chapter.active {
+    color: var(--gold-light);
+    background: rgba(232,168,56,0.08);
+    border-left-color: var(--gold);
+  }
+
+  .nav-chapter strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--gold-dark);
+    display: block;
+    margin-bottom: 2px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main { flex: 1; max-width: calc(100% - 280px); }
+
+  /* ===== OBJECTIVES BANNER ===== */
+  .objectives {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue-mid) 100%);
+    padding: 60px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .objectives::before {
+    content: '☀';
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10rem;
+    opacity: 0.05;
+  }
+
+  .objectives h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--gold);
+    margin-bottom: 28px;
+  }
+
+  .obj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .obj-item {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(232,168,56,0.2);
+    border-radius: 6px;
+    padding: 14px 18px;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.9rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .obj-icon { color: var(--gold); font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+
+  /* ===== CHAPTER SECTIONS ===== */
+  .chapter {
+    padding: 70px 60px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    position: relative;
+  }
+
+  .chapter:nth-child(even) { background: rgba(255,255,255,0.5); }
+
+  .chapter-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gold-dark);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chapter-number::after {
+    content: '';
+    flex: 0 0 40px;
+    height: 1px;
+    background: var(--gold-dark);
+    opacity: 0.5;
+  }
+
+  .chapter h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 32px;
+    line-height: 1.2;
+  }
+
+  .chapter h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--blue-mid);
+    margin: 36px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .chapter h4 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 20px 0 10px;
+  }
+
+  .chapter p {
+    color: #3a3a4a;
+    font-size: 1rem;
+    margin-bottom: 16px;
+    max-width: 75ch;
+  }
+
+  /* ===== IMAGES ===== */
+  .img-block {
+    margin: 32px 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    position: relative;
+  }
+
+  .img-block img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .img-caption {
+    background: var(--navy);
+    color: rgba(255,255,255,0.75);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 10px 20px;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  .img-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin: 28px 0;
+  }
+
+  .img-grid .img-block { margin: 0; }
+
+  /* ===== DEFINITION BOX ===== */
+  .def-box {
+    background: linear-gradient(135deg, rgba(13,27,62,0.05), rgba(26,58,107,0.08));
+    border: 1px solid rgba(26,58,107,0.2);
+    border-left: 4px solid var(--sky);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+
+  .def-box strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--sky);
+    letter-spacing: 0.08em;
+  }
+
+  .def-box p { margin: 6px 0 0; font-size: 0.95rem; max-width: none; }
+
+  /* ===== INFO / WARNING / TIP BOX ===== */
+  .callout {
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 0.95rem;
+  }
+
+  .callout-icon { font-size: 1.4rem; flex-shrink: 0; }
+
+  .callout.info {
+    background: rgba(77,168,218,0.10);
+    border: 1px solid rgba(77,168,218,0.25);
+    color: #1a3a5c;
+  }
+
+  .callout.warning {
+    background: rgba(232,168,56,0.12);
+    border: 1px solid rgba(232,168,56,0.35);
+    color: #5a3a00;
+  }
+
+  .callout.tip {
+    background: rgba(34,197,94,0.10);
+    border: 1px solid rgba(34,197,94,0.25);
+    color: #14532d;
+  }
+
+  .callout.danger {
+    background: rgba(239,68,68,0.10);
+    border: 1px solid rgba(239,68,68,0.25);
+    color: #7f1d1d;
+  }
+
+  /* ===== TABLE ===== */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 28px 0;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  thead {
+    background: var(--navy);
+    color: var(--gold);
+  }
+
+  thead th {
+    padding: 14px 16px;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tbody tr:nth-child(even) { background: rgba(13,27,62,0.04); }
+  tbody tr:hover { background: rgba(232,168,56,0.08); }
+
+  tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    color: #2a2a3a;
+    vertical-align: top;
+  }
+
+  td strong { color: var(--navy); }
+
+  /* ===== FORMULA / CODE BOX ===== */
+  .formula {
+    background: var(--deep);
+    border-radius: 8px;
+    padding: 24px 30px;
+    margin: 24px 0;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--gold-light);
+    font-size: 0.95rem;
+    line-height: 2;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .formula::before {
+    content: 'FORMULE';
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 0.6rem;
+    color: rgba(232,168,56,0.4);
+    letter-spacing: 0.15em;
+  }
+
+  .formula .var { color: var(--sky-light); }
+  .formula .comment { color: rgba(255,255,255,0.3); font-style: italic; }
+  .formula .result { color: #fff; font-weight: 600; }
+
+  /* ===== EXERCISE BOX ===== */
+  .exercise {
+    background: linear-gradient(135deg, #f0f9ff, #e8f4fd);
+    border: 1px solid rgba(77,168,218,0.3);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 28px 0;
+    position: relative;
+  }
+
+  .exercise::before {
+    content: 'EXERCICE';
+    background: var(--sky);
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    padding: 4px 12px;
+    border-radius: 2px;
+    position: absolute;
+    top: -12px;
+    left: 20px;
+  }
+
+  .exercise h4 {
+    color: var(--sky);
+    font-size: 1rem;
+    margin-bottom: 12px;
+  }
+
+  .solution {
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-top: 16px;
+  }
+
+  .solution strong {
+    color: #15803d;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  /* ===== KEY POINTS ===== */
+  .key-points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 28px 0;
+  }
+
+  .kp {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border-top: 3px solid var(--gold);
+    text-align: center;
+  }
+
+  .kp-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--navy);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .kp-label { font-size: 0.82rem; color: var(--muted); }
+
+  /* ===== LIST STYLES ===== */
+  .styled-list {
+    list-style: none;
+    margin: 16px 0;
+    padding: 0;
+  }
+
+  .styled-list li {
+    padding: 8px 0 8px 28px;
+    position: relative;
+    color: #3a3a4a;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    font-size: 0.96rem;
+  }
+
+  .styled-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 0.85rem;
+  }
+
+  /* ===== CHART SVG ===== */
+  .chart-wrap {
+    background: white;
+    border-radius: 10px;
+    padding: 32px;
+    margin: 28px 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    text-align: center;
+  }
+
+  .chart-wrap h4 {
+    font-family: 'Playfair Display', serif;
+    color: var(--navy);
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+  }
+
+  /* ===== TOC ===== */
+  .toc {
+    background: white;
+    border-radius: 10px;
+    padding: 40px 60px;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.06);
+  }
+
+  .toc h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--navy);
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 12px;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.2s;
+    background: var(--cream);
+  }
+
+  .toc-item:hover {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+    transform: translateX(4px);
+  }
+
+  .toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    background: var(--navy);
+    color: var(--gold);
+    padding: 4px 8px;
+    border-radius: 4px;
+    min-width: 40px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .toc-item:hover .toc-num {
+    background: var(--gold);
+    color: var(--navy);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--deep);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 40px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
+  footer strong { color: var(--gold); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: relative; }
+    .main { max-width: 100%; }
+    .chapter, .objectives, .toc { padding: 40px 24px; }
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    .sidebar { display: none; }
+    .main { max-width: 100%; }
+    .hero { min-height: auto; padding: 40px; }
+  }
+
+  /* ===== SECTION DIVIDER ===== */
+  .divider {
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--sun), var(--gold), var(--gold-dark));
+  }
+
+  /* param card */
+  .param-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+
+  .param-card {
+    background: var(--navy);
+    color: white;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .param-card .sym {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.6rem;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .param-card p { font-size: 0.8rem; color: rgba(255,255,255,0.7); max-width: none; margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="top">
+  <div class="sun-rays"></div>
+  <div class="grid-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Cours Universitaire · Génie Énergétique</div>
+    <span class="hero-sun-icon">☀️</span>
+    <h1>Systèmes <span>Photovoltaïques</span></h1>
+    <p class="hero-subtitle">Du rayonnement solaire à l'installation complète — Manuel universitaire complet</p>
+    <div class="author-card">
+      <div class="author-name">Carlos Yfrazin</div>
+      <div class="author-titles">
+        Mentor en Robotique & Intelligence Artificielle<br>
+        Ingénieur Électricien · Ingénieur Chimiste<br>
+        Expert en Systèmes Énergétiques &amp; Photovoltaïques
+      </div>
+    </div>
+    <div class="hero-tags">
+      <span class="tag">Génie Électrique</span>
+      <span class="tag">Génie Énergétique</span>
+      <span class="tag">Génie Civil</span>
+      <span class="tag">Électronique</span>
+      <span class="tag">Mécatronique</span>
+      <span class="tag">Sciences Appliquées</span>
+    </div>
+  </div>
+  <div class="scroll-hint">Défiler</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== LAYOUT ===== -->
+<div class="layout">
+
+<!-- SIDEBAR NAV -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span>Navigation</span>
+    <p>Carlos Yfrazin — PV Systems</p>
+  </div>
+  <a href="#toc" class="nav-chapter"><strong>TOC</strong>Table des matières</a>
+  <a href="#ch1" class="nav-chapter"><strong>CH 01</strong>Introduction à l'énergie solaire</a>
+  <a href="#ch2" class="nav-chapter"><strong>CH 02</strong>Physique du rayonnement</a>
+  <a href="#ch3" class="nav-chapter"><strong>CH 03</strong>Effet photovoltaïque</a>
+  <a href="#ch4" class="nav-chapter"><strong>CH 04</strong>Cellules photovoltaïques</a>
+  <a href="#ch5" class="nav-chapter"><strong>CH 05</strong>Modules et panneaux</a>
+  <a href="#ch6" class="nav-chapter"><strong>CH 06</strong>Courbes caractéristiques</a>
+  <a href="#ch7" class="nav-chapter"><strong>CH 07</strong>Composants du système</a>
+  <a href="#ch8" class="nav-chapter"><strong>CH 08</strong>Types de systèmes</a>
+  <a href="#ch9" class="nav-chapter"><strong>CH 09</strong>Dimensionnement</a>
+  <a href="#ch10" class="nav-chapter"><strong>CH 10</strong>Installation</a>
+  <a href="#ch11" class="nav-chapter"><strong>CH 11</strong>Maintenance &amp; diagnostic</a>
+  <a href="#ch12" class="nav-chapter"><strong>CH 12</strong>Économie &amp; rentabilité</a>
+  <a href="#ch13" class="nav-chapter"><strong>CH 13</strong>Applications</a>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- OBJECTIVES -->
+<section class="objectives">
+  <h2>🎯 Objectifs du cours</h2>
+  <div class="obj-grid">
+    <div class="obj-item"><span class="obj-icon">⚛️</span><span>Comprendre le fonctionnement physique de l'énergie solaire</span></div>
+    <div class="obj-item"><span class="obj-icon">💡</span><span>Expliquer l'effet photovoltaïque et la physique des semi-conducteurs</span></div>
+    <div class="obj-item"><span class="obj-icon">🔧</span><span>Identifier tous les composants d'un système photovoltaïque</span></div>
+    <div class="obj-item"><span class="obj-icon">📊</span><span>Lire et interpréter les courbes caractéristiques I-V et P-V</span></div>
+    <div class="obj-item"><span class="obj-icon">📐</span><span>Dimensionner une installation autonome ou raccordée au réseau</span></div>
+    <div class="obj-item"><span class="obj-icon">⚙️</span><span>Sélectionner les équipements appropriés et réaliser les calculs</span></div>
+    <div class="obj-item"><span class="obj-icon">🔍</span><span>Maîtriser les techniques de maintenance et d'optimisation</span></div>
+    <div class="obj-item"><span class="obj-icon">💰</span><span>Analyser la rentabilité économique d'un projet solaire</span></div>
+  </div>
+</section>
+
+<!-- TABLE OF CONTENTS -->
+<section class="toc" id="toc">
+  <h2>📚 Table des Matières</h2>
+  <div class="toc-grid">
+    <a href="#ch1" class="toc-item"><span class="toc-num">CH 01</span>Introduction à l'énergie solaire</a>
+    <a href="#ch2" class="toc-item"><span class="toc-num">CH 02</span>Physique du rayonnement solaire</a>
+    <a href="#ch3" class="toc-item"><span class="toc-num">CH 03</span>Effet photovoltaïque</a>
+    <a href="#ch4" class="toc-item"><span class="toc-num">CH 04</span>Cellules photovoltaïques</a>
+    <a href="#ch5" class="toc-item"><span class="toc-num">CH 05</span>Modules et panneaux PV</a>
+    <a href="#ch6" class="toc-item"><span class="toc-num">CH 06</span>Courbes caractéristiques</a>
+    <a href="#ch7" class="toc-item"><span class="toc-num">CH 07</span>Composants du système</a>
+    <a href="#ch8" class="toc-item"><span class="toc-num">CH 08</span>Types de systèmes PV</a>
+    <a href="#ch9" class="toc-item"><span class="toc-num">CH 09</span>Dimensionnement complet</a>
+    <a href="#ch10" class="toc-item"><span class="toc-num">CH 10</span>Installation &amp; câblage</a>
+    <a href="#ch11" class="toc-item"><span class="toc-num">CH 11</span>Maintenance &amp; diagnostic</a>
+    <a href="#ch12" class="toc-item"><span class="toc-num">CH 12</span>Économie &amp; rentabilité</a>
+    <a href="#ch13" class="toc-item"><span class="toc-num">CH 13</span>Applications PV</a>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 1
+     ============================ -->
+<section class="chapter" id="ch1">
+  <div class="chapter-number">Chapitre 01</div>
+  <h2>Introduction à l'Énergie Solaire</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1200&q=80" alt="Ferme solaire vue aérienne">
+    <div class="img-caption">Figure 1.1 — Vue aérienne d'une grande ferme solaire photovoltaïque</div>
+  </div>
+
+  <h3>1.1 Historique de l'énergie solaire</h3>
+  <p>L'utilisation de l'énergie solaire remonte à l'Antiquité, où les Grecs et les Romains concentraient la lumière du soleil pour allumer des feux. Cependant, l'ère moderne de l'énergie solaire débute en <strong>1839</strong>, lorsque le physicien français <strong>Edmond Becquerel</strong> découvre l'effet photovoltaïque à l'âge de 19 ans.</p>
+  <p>En <strong>1954</strong>, les chercheurs des laboratoires Bell — Chapin, Fuller et Pearson — développent la première cellule solaire au silicium avec un rendement de 6 %, marquant le début de l'ère photovoltaïque pratique. La crise pétrolière de <strong>1973</strong> accélère les investissements dans les énergies renouvelables et l'énergie solaire en particulier.</p>
+
+  <h3>1.2 Potentiel solaire mondial</h3>
+  <p>La Terre reçoit chaque heure de la part du Soleil une quantité d'énergie supérieure à la consommation mondiale annuelle en énergie. Ce potentiel est cependant inégalement réparti selon les latitudes et les conditions climatiques.</p>
+
+  <div class="key-points">
+    <div class="kp"><span class="kp-val">1 361 W/m²</span><span class="kp-label">Constante solaire</span></div>
+    <div class="kp"><span class="kp-val">173 000 TW</span><span class="kp-label">Puissance interceptée</span></div>
+    <div class="kp"><span class="kp-val">18 TW</span><span class="kp-label">Consommation mondiale</span></div>
+    <div class="kp"><span class="kp-val">× 10 000</span><span class="kp-label">Surplus solaire</span></div>
+  </div>
+
+  <div class="img-grid">
+    <div class="img-block">
+      <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=600&q=80" alt="Panneaux solaires dans un désert">
+      <div class="img-caption">Fig 1.2 — Région à fort ensoleillement (désert)</div>
+    </div>
+    <div class="img-block">
+      <img src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?w=600&q=80" alt="Panneau solaire résidentiel">
+      <div class="img-caption">Fig 1.3 — Installation résidentielle sur toit</div>
+    </div>
+  </div>
+
+  <h3>1.3 Potentiel solaire en Haïti</h3>
+  <p>Haïti bénéficie d'un excellent potentiel solaire du fait de sa situation géographique dans la zone tropicale. L'irradiation globale horizontale (GHI) y atteint en moyenne <strong>5,5 à 6,5 kWh/m²/jour</strong> selon les régions, ce qui en fait l'un des pays les plus favorables d'Amérique latine pour le développement du solaire photovoltaïque.</p>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Note pour Haïti :</strong> Port-au-Prince reçoit environ 2 000 heures d'ensoleillement par an. Les régions du Nord-Ouest et du Sud disposent d'un potentiel encore supérieur, idéal pour les projets d'électrification rurale.</div>
+  </div>
+
+  <h3>1.4 Avantages et inconvénients</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Avantages</th><th>Inconvénients</th></tr></thead>
+      <tbody>
+        <tr><td>✅ Énergie inépuisable et gratuite</td><td>❌ Intermittence (nuit, nuages)</td></tr>
+        <tr><td>✅ Zéro émission en phase d'exploitation</td><td>❌ Investissement initial élevé</td></tr>
+        <tr><td>✅ Faible maintenance</td><td>❌ Nécessite stockage pour usage continu</td></tr>
+        <tr><td>✅ Durée de vie > 25 ans</td><td>❌ Rendement limité (15–22 %)</td></tr>
+        <tr><td>✅ Modulaire et adaptable</td><td>❌ Dépendance aux matières premières (Si)</td></tr>
+        <tr><td>✅ Applicable partout (rural, urbain)</td><td>❌ Surface nécessaire importante</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Définitions importantes</h3>
+  <div class="def-box"><strong>ÉNERGIE SOLAIRE</strong><p>Énergie rayonnante émise par le Soleil sous forme de photons et convertible en chaleur ou en électricité.</p></div>
+  <div class="def-box"><strong>IRRADIATION (H)</strong><p>Quantité d'énergie solaire reçue par unité de surface sur une période donnée. Exprimée en kWh/m² ou MJ/m².</p></div>
+  <div class="def-box"><strong>IRRADIANCE (G)</strong><p>Puissance solaire reçue par unité de surface à un instant donné. Exprimée en W/m². Valeur standard STC : 1 000 W/m².</p></div>
+  <div class="def-box"><strong>KILOWATT-CRÊTE (kWc)</strong><p>Puissance maximale théorique d'un panneau dans les conditions standard de test (STC) : 1 000 W/m², 25 °C, AM 1.5.</p></div>
+  <div class="def-box"><strong>RENDEMENT (η)</strong><p>Rapport entre l'énergie électrique produite et l'énergie solaire reçue. η = P_électrique / P_solaire × 100 %.</p></div>
+
+  <div class="exercise">
+    <h4>Exercice 1.1 — Calcul du potentiel solaire</h4>
+    <p>Une ville en Haïti reçoit une irradiation quotidienne moyenne de 5,8 kWh/m²/jour. Calculez l'énergie annuelle reçue par une surface de 50 m².</p>
+    <div class="solution">
+      <strong>✅ SOLUTION CORRIGÉE</strong>
+      <p><strong>Données :</strong> H = 5,8 kWh/m²/jour · S = 50 m²</p>
+      <p><strong>Énergie journalière :</strong> E_j = 5,8 × 50 = 290 kWh/jour</p>
+      <p><strong>Énergie annuelle :</strong> E_an = 290 × 365 = <strong>105 850 kWh/an</strong></p>
+      <p>Soit environ <strong>105,85 MWh/an</strong> pour 50 m² de surface.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 2
+     ============================ -->
+<section class="chapter" id="ch2">
+  <div class="chapter-number">Chapitre 02</div>
+  <h2>Physique du Rayonnement Solaire</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1507413245164-6160d8298b31?w=1200&q=80" alt="Soleil et rayonnement">
+    <div class="img-caption">Figure 2.1 — Le Soleil, notre étoile et source d'énergie photovoltaïque</div>
+  </div>
+
+  <h3>2.1 Structure du Soleil</h3>
+  <p>Le Soleil est une étoile de type naine jaune (G2V) constituée principalement d'hydrogène (73 %) et d'hélium (25 %). Sa structure se compose de plusieurs couches concentriques :</p>
+  <ul class="styled-list">
+    <li><strong>Noyau :</strong> T ≈ 15 × 10⁶ K — lieu des réactions de fusion nucléaire</li>
+    <li><strong>Zone radiative :</strong> transport de l'énergie par radiation</li>
+    <li><strong>Zone convective :</strong> transport par mouvements de plasma</li>
+    <li><strong>Photosphère :</strong> T ≈ 5 778 K — surface visible, source du rayonnement</li>
+    <li><strong>Chromosphère et couronne :</strong> atmosphère solaire externe</li>
+  </ul>
+
+  <h3>2.2 Production de l'énergie solaire</h3>
+  <p>L'énergie solaire est produite par des réactions de <strong>fusion nucléaire thermonucléaire</strong> dans le noyau du Soleil. La réaction principale est la fusion de l'hydrogène en hélium (cycle proton-proton) :</p>
+  <div class="formula">
+    4 ¹H → ⁴He + 2e⁺ + 2νₑ + <span class="result">26,7 MeV</span><br>
+    <span class="comment">// 4 protons → 1 noyau d'hélium + positrons + neutrinos + énergie</span>
+  </div>
+
+  <h3>2.3 Spectre solaire et constante solaire</h3>
+  <p>Le Soleil rayonne comme un corps noir à environ 5 778 K. Son spectre s'étend du <strong>rayonnement ultraviolet (UV)</strong> à l'<strong>infrarouge (IR)</strong>, avec un maximum dans le visible (λ ≈ 500 nm).</p>
+
+  <div class="key-points">
+    <div class="kp"><span class="kp-val">UV</span><span class="kp-label">300–400 nm (~7 %)</span></div>
+    <div class="kp"><span class="kp-val">VIS</span><span class="kp-label">400–700 nm (~46 %)</span></div>
+    <div class="kp"><span class="kp-val">IR</span><span class="kp-label">700–2500 nm (~47 %)</span></div>
+    <div class="kp"><span class="kp-val">E₀ = 1 361 W/m²</span><span class="kp-label">Constante solaire</span></div>
+  </div>
+
+  <h3>2.4 Masse d'air (Air Mass — AM)</h3>
+  <p>La masse d'air (AM) caractérise l'épaisseur d'atmosphère traversée par le rayonnement solaire. Plus le soleil est bas sur l'horizon, plus la masse d'air est grande et plus le rayonnement est atténué.</p>
+  <div class="formula">
+    AM = <span class="var">1 / cos(θz)</span><br>
+    <span class="comment">// θz = angle zénithal du Soleil</span><br><br>
+    AM 0 → <span class="result">hors atmosphère</span> (1 361 W/m²)<br>
+    AM 1 → <span class="result">soleil au zénith</span> (≈ 1 000 W/m²)<br>
+    AM 1.5 → <span class="result">condition standard STC</span> (θz = 48,2°)
+  </div>
+
+  <div class="def-box"><strong>CONSTANTE SOLAIRE (E₀)</strong><p>Puissance solaire reçue par unité de surface perpendiculaire aux rayons, hors atmosphère, à la distance Terre-Soleil moyenne : E₀ = 1 361 W/m².</p></div>
+
+  <div class="exercise">
+    <h4>Exercice 2.1 — Calcul de l'irradiance au sol</h4>
+    <p>Le soleil est à un angle zénithal de 30°. Calculez la masse d'air AM et estimez l'irradiance au sol (considérant une atténuation de 30 % par l'atmosphère en AM 1).</p>
+    <div class="solution">
+      <strong>✅ SOLUTION CORRIGÉE</strong>
+      <p>AM = 1 / cos(30°) = 1 / 0,866 = <strong>1,155</strong></p>
+      <p>Irradiance ≈ 1000 × (1 − 0,3 × (AM − 1)) ≈ 1000 × (1 − 0,046) ≈ <strong>954 W/m²</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 3
+     ============================ -->
+<section class="chapter" id="ch3">
+  <div class="chapter-number">Chapitre 03</div>
+  <h2>L'Effet Photovoltaïque</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1548613053-22087dd8edb8?w=1200&q=80" alt="Cellule solaire au microscope">
+    <div class="img-caption">Figure 3.1 — Cellule photovoltaïque en silicium monocristallin</div>
+  </div>
+
+  <h3>3.1 Découverte historique</h3>
+  <p>L'effet photovoltaïque a été découvert en <strong>1839 par Edmond Becquerel</strong>, qui observa qu'une cellule électrochimique produisait plus de courant lorsqu'elle était exposée à la lumière. En <strong>1905</strong>, Albert Einstein expliqua cet effet par la quantification de la lumière en photons — travail qui lui vaudra le <strong>Prix Nobel de Physique en 1921</strong>.</p>
+
+  <h3>3.2 Semi-conducteurs</h3>
+  <p>Un <strong>semi-conducteur</strong> est un matériau dont la conductivité électrique est intermédiaire entre un conducteur et un isolant. Sa caractéristique principale est la présence d'une <strong>bande interdite (band gap)</strong> E_g entre la bande de valence et la bande de conduction.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Matériau</th><th>Band Gap (eV)</th><th>Longueur d'onde max</th><th>Rendement théorique</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Silicium (Si)</strong></td><td>1,12 eV</td><td>1 110 nm</td><td>29,4 %</td></tr>
+        <tr><td>Germanium (Ge)</td><td>0,67 eV</td><td>1 850 nm</td><td>~20 %</td></tr>
+        <tr><td>GaAs</td><td>1,42 eV</td><td>873 nm</td><td>33,5 %</td></tr>
+        <tr><td>CdTe</td><td>1,45 eV</td><td>854 nm</td><td>32 %</td></tr>
+        <tr><td>CIGS</td><td>1,0–1,7 eV</td><td>Variable</td><td>33 %</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.3 La Jonction PN</h3>
+  <p>Le cœur d'une cellule solaire est la <strong>jonction PN</strong>, formée par l'assemblage d'un semi-conducteur dopé P (excès de trous, bore) et d'un semi-conducteur dopé N (excès d'électrons, phosphore). À l'interface se forme une <strong>zone de déplétion</strong> avec un champ électrique interne.</p>
+
+  <div class="callout info">
+    <span class="callout-icon">⚡</span>
+    <div><strong>Mécanisme de l'effet PV :</strong> Un photon d'énergie E = hν ≥ E_g est absorbé par le semi-conducteur → création d'une paire électron-trou → séparation par le champ électrique de la jonction PN → collecte des porteurs → courant électrique.</div>
+  </div>
+
+  <h3>3.4 Processus de génération de courant</h3>
+  <ul class="styled-list">
+    <li><strong>Absorption :</strong> Un photon d'énergie suffisante (E ≥ E_g) est absorbé, créant une paire électron-trou</li>
+    <li><strong>Séparation :</strong> Le champ électrique de la jonction PN sépare l'électron (vers côté N) du trou (vers côté P)</li>
+    <li><strong>Collection :</strong> Les porteurs migrent vers les électrodes métalliques de contact</li>
+    <li><strong>Circulation :</strong> Un courant continu circule dans le circuit externe</li>
+  </ul>
+
+  <div class="def-box"><strong>PHOTON</strong><p>Quantum d'énergie lumineuse. Son énergie est E = hν = hc/λ, où h = 6,626 × 10⁻³⁴ J·s est la constante de Planck.</p></div>
+  <div class="def-box"><strong>PAIRE ÉLECTRON-TROU</strong><p>Lorsqu'un photon est absorbé, il fournit son énergie à un électron de la bande de valence qui saute dans la bande de conduction, laissant un "trou" chargé positivement.</p></div>
+
+  <div class="exercise">
+    <h4>Exercice 3.1 — Énergie d'un photon</h4>
+    <p>Calculez l'énergie d'un photon de longueur d'onde λ = 550 nm (vert). Ce photon peut-il créer une paire électron-trou dans le silicium (E_g = 1,12 eV) ?</p>
+    <div class="solution">
+      <strong>✅ SOLUTION CORRIGÉE</strong>
+      <p>E = hc/λ = (6,626 × 10⁻³⁴ × 3 × 10⁸) / (550 × 10⁻⁹)</p>
+      <p>E = 3,61 × 10⁻¹⁹ J = 3,61 × 10⁻¹⁹ / 1,6 × 10⁻¹⁹ = <strong>2,26 eV</strong></p>
+      <p>Comme 2,26 eV > 1,12 eV (E_g Si), <strong>oui</strong>, ce photon peut générer une paire électron-trou dans le silicium.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 4
+     ============================ -->
+<section class="chapter" id="ch4">
+  <div class="chapter-number">Chapitre 04</div>
+  <h2>Cellules Photovoltaïques</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1200&q=80" alt="Cellule solaire en gros plan">
+    <div class="img-caption">Figure 4.1 — Détail d'une cellule photovoltaïque avec contacts métalliques</div>
+  </div>
+
+  <h3>4.1 Structure d'une cellule solaire</h3>
+  <p>Une cellule solaire typique en silicium cristallin est constituée de plusieurs couches :</p>
+  <ul class="styled-list">
+    <li><strong>Contact métallique supérieur :</strong> grille métallique en argent (conducteur, mais transparent à la lumière)</li>
+    <li><strong>Couche antireflet (ARC) :</strong> nitrure de silicium (Si₃N₄), réduit les réflexions à ~4 %</li>
+    <li><strong>Région émetteur N⁺ :</strong> silicium dopé phosphore, épaisseur ~0,3 μm</li>
+    <li><strong>Jonction PN :</strong> zone de déplétion, ≈ 0,5 μm</li>
+    <li><strong>Base P :</strong> silicium dopé bore, épaisseur ~200–300 μm</li>
+    <li><strong>Contact arrière :</strong> aluminium, réflecteur de lumière</li>
+  </ul>
+
+  <h3>4.2 Paramètres électriques fondamentaux</h3>
+  <div class="param-cards">
+    <div class="param-card"><span class="sym">Voc</span><p>Tension de circuit ouvert (Open-Circuit Voltage). Typique : 0,5–0,7 V par cellule Si.</p></div>
+    <div class="param-card"><span class="sym">Isc</span><p>Courant de court-circuit. Proportionnel à l'irradiance. Typique : 8–10 A pour 156×156 mm.</p></div>
+    <div class="param-card"><span class="sym">Vmp</span><p>Tension au point de puissance maximale (MPP). ≈ 0,8–0,9 × Voc.</p></div>
+    <div class="param-card"><span class="sym">Imp</span><p>Courant au point de puissance maximale. ≈ 0,9–0,95 × Isc.</p></div>
+    <div class="param-card"><span class="sym">Pmax</span><p>Puissance maximale. Pmax = Vmp × Imp. Mesurée en Wc (conditions STC).</p></div>
+    <div class="param-card"><span class="sym">FF</span><p>Facteur de forme (Fill Factor). FF = Pmax / (Voc × Isc). Qualité de la cellule : 0,7–0,85.</p></div>
+  </div>
+
+  <h3>4.3 Formules essentielles</h3>
+  <div class="formula">
+    <span class="comment">// Puissance maximale</span><br>
+    P_max = <span class="var">Vmp</span> × <span class="var">Imp</span> [W]<br><br>
+    <span class="comment">// Facteur de forme</span><br>
+    FF = <span class="var">P_max</span> / (<span class="var">Voc</span> × <span class="var">Isc</span>)<br><br>
+    <span class="comment">// Rendement de la cellule</span><br>
+    η = <span class="var">P_max</span> / (<span class="var">G</span> × <span class="var">A</span>) × 100 %<br>
+    <span class="comment">// G = irradiance [W/m²], A = aire de la cellule [m²]</span>
+  </div>
+
+  <div class="exercise">
+    <h4>Exercice 4.1 — Calcul du facteur de forme</h4>
+    <p>Une cellule photovoltaïque présente : Voc = 0,65 V, Isc = 9,5 A, Vmp = 0,54 V, Imp = 8,8 A. Calculez sa puissance maximale, son facteur de forme et son rendement (surface = 156 × 156 mm, G = 1 000 W/m²).</p>
+    <div class="solution">
+      <strong>✅ SOLUTION CORRIGÉE</strong>
+      <p>P_max = 0,54 × 8,8 = <strong>4,752 W</strong></p>
+      <p>FF = 4,752 / (0,65 × 9,5) = 4,752 / 6,175 = <strong>0,770 (77 %)</strong></p>
+      <p>A = 0,156 × 0,156 = 0,02434 m²</p>
+      <p>η = 4,752 / (1000 × 0,02434) × 100 = 4,752 / 24,34 × 100 = <strong>19,5 %</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 5
+     ============================ -->
+<section class="chapter" id="ch5">
+  <div class="chapter-number">Chapitre 05</div>
+  <h2>Modules et Panneaux Photovoltaïques</h2>
+
+  <div class="img-grid">
+    <div class="img-block">
+      <img src="https://images.unsplash.com/photo-1623227866882-e8d9cf5d1bae?w=600&q=80" alt="Panneau monocristallin">
+      <div class="img-caption">Fig 5.1 — Monocristallin</div>
+    </div>
+    <div class="img-block">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Installation panneaux solaires">
+      <div class="img-caption">Fig 5.2 — Polycristallin</div>
+    </div>
+    <div class="img-block">
+      <img src="https://images.unsplash.com/photo-1548613053-22087dd8edb8?w=600&q=80" alt="Couche mince">
+      <div class="img-caption">Fig 5.3 — Couche mince flexible</div>
+    </div>
+  </div>
+
+  <h3>5.1 Assemblage des cellules en module</h3>
+  <p>Un <strong>module photovoltaïque</strong> est un assemblage de cellules solaires connectées en série et/ou en parallèle, encapsulées entre une vitre trempée, un EVA (ethylène-vinyl-acétate) et un fond en polymère (Tedlar). La connexion en série augmente la tension, la connexion en parallèle augmente le courant.</p>
+  <div class="formula">
+    <span class="comment">// N cellules en série</span><br>
+    V_module = N × <span class="var">V_cellule</span> | I_module = <span class="var">I_cellule</span><br><br>
+    <span class="comment">// N cellules en parallèle</span><br>
+    I_module = N × <span class="var">I_cellule</span> | V_module = <span class="var">V_cellule</span>
+  </div>
+
+  <h3>5.2 Tableau comparatif des technologies</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Critère</th>
+          <th>Monocristallin</th>
+          <th>Polycristallin</th>
+          <th>Couches minces (TF)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Rendement typique</strong></td><td>18–22 %</td><td>15–18 %</td><td>10–13 %</td></tr>
+        <tr><td><strong>Coeff. temp. (Pmax)</strong></td><td>-0,35 %/°C</td><td>-0,40 %/°C</td><td>-0,20 %/°C</td></tr>
+        <tr><td><strong>Comportement faible lum.</strong></td><td>Bon</td><td>Moyen</td><td>Excellent</td></tr>
+        <tr><td><strong>Durée de vie</strong></td><td>> 30 ans</td><td>> 25 ans</td><td>20–25 ans</td></tr>
+        <tr><td><strong>Coût relatif</strong></td><td>⭐⭐⭐ (élevé)</td><td>⭐⭐ (moyen)</td><td>⭐ (bas)</td></tr>
+        <tr><td><strong>Aspect visuel</strong></td><td>Noir uni</td><td>Bleu texturé</td><td>Variable</td></tr>
+        <tr><td><strong>Poids</strong></td><td>Moyen</td><td>Moyen</td><td>Léger</td></tr>
+        <tr><td><strong>Meilleure application</strong></td><td>Résidentiel, surface limitée</td><td>Rural, grande surface</td><td>Façades, flexible</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 6
+     ============================ -->
+<section class="chapter" id="ch6">
+  <div class="chapter-number">Chapitre 06</div>
+  <h2>Courbes Caractéristiques des Panneaux PV</h2>
+
+  <h3>6.1 Courbe I-V (Courant-Tension)</h3>
+  <p>La courbe I-V est la représentation graphique du courant débité par le panneau en fonction de la tension à ses bornes. Elle est fondamentale pour comprendre le comportement électrique d'un panneau solaire.</p>
+
+  <!-- SVG Chart I-V -->
+  <div class="chart-wrap">
+    <h4>Figure 6.1 — Courbe caractéristique I-V d'un panneau photovoltaïque</h4>
+    <svg viewBox="0 0 600 350" style="width:100%;max-width:600px;font-family:'JetBrains Mono',monospace;">
+      <!-- Grid -->
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#0D1B3E"/>
+        </marker>
+      </defs>
+      <!-- Background -->
+      <rect width="600" height="350" fill="#f8f9ff" rx="8"/>
+      <!-- Grid lines -->
+      <g stroke="#e0e4f0" stroke-width="1">
+        <line x1="60" y1="30" x2="60" y2="290"/>
+        <line x1="60" y1="290" x2="560" y2="290"/>
+        <line x1="160" y1="30" x2="160" y2="290" stroke-dasharray="4,4"/>
+        <line x1="260" y1="30" x2="260" y2="290" stroke-dasharray="4,4"/>
+        <line x1="360" y1="30" x2="360" y2="290" stroke-dasharray="4,4"/>
+        <line x1="460" y1="30" x2="460" y2="290" stroke-dasharray="4,4"/>
+        <line x1="60" y1="90" x2="560" y2="90" stroke-dasharray="4,4"/>
+        <line x1="60" y1="160" x2="560" y2="160" stroke-dasharray="4,4"/>
+        <line x1="60" y1="220" x2="560" y2="220" stroke-dasharray="4,4"/>
+      </g>
+      <!-- I-V Curve (realistic shape) -->
+      <path d="M60,60 C100,60 200,62 280,70 C340,76 380,100 410,140 C430,165 440,200 455,250 C460,270 463,285 470,290"
+        fill="none" stroke="#1A6CA8" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- P-V Curve -->
+      <path d="M60,290 C100,250 180,170 250,130 C300,105 340,100 370,108 C400,116 420,135 445,180 C455,205 462,250 470,290"
+        fill="none" stroke="#E8A838" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6,3"/>
+      <!-- MPP vertical line -->
+      <line x1="350" y1="100" x2="350" y2="290" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <!-- MPP horizontal line -->
+      <line x1="60" y1="100" x2="350" y2="100" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <!-- MPP point -->
+      <circle cx="350" cy="100" r="7" fill="#22c55e" stroke="white" stroke-width="2"/>
+      <!-- Isc point -->
+      <circle cx="60" cy="60" r="6" fill="#1A6CA8" stroke="white" stroke-width="2"/>
+      <!-- Voc point -->
+      <circle cx="470" cy="290" r="6" fill="#1A6CA8" stroke="white" stroke-width="2"/>
+      <!-- Axes labels -->
+      <text x="60" y="315" fill="#0D1B3E" font-size="11" text-anchor="middle">0</text>
+      <text x="350" y="315" fill="#22c55e" font-size="11" text-anchor="middle">Vmp</text>
+      <text x="470" y="315" fill="#1A6CA8" font-size="11" text-anchor="middle">Voc</text>
+      <text x="30" y="64" fill="#1A6CA8" font-size="11" text-anchor="end">Isc</text>
+      <text x="30" y="104" fill="#22c55e" font-size="11" text-anchor="end">Imp</text>
+      <!-- Axis titles -->
+      <text x="310" y="340" fill="#3a3a4a" font-size="12" text-anchor="middle" font-weight="600">Tension V (V)</text>
+      <text x="15" y="170" fill="#3a3a4a" font-size="12" text-anchor="middle" transform="rotate(-90,15,170)" font-weight="600">Courant I (A)</text>
+      <!-- Axis arrows -->
+      <line x1="60" y1="290" x2="560" y2="290" stroke="#0D1B3E" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="60" y1="290" x2="60" y2="30" stroke="#0D1B3E" stroke-width="2" marker-end="url(#arrow)"/>
+      <!-- MPP label -->
+      <text x="365" y="95" fill="#22c55e" font-size="11" font-weight="700">MPP</text>
+      <!-- Legend -->
+      <line x1="80" y1="20" x2="110" y2="20" stroke="#1A6CA8" stroke-width="3"/>
+      <text x="115" y="24" fill="#1A6CA8" font-size="10">Courbe I-V</text>
+      <line x1="200" y1="20" x2="230" y2="20" stroke="#E8A838" stroke-width="2.5" stroke-dasharray="6,3"/>
+      <text x="235" y="24" fill="#E8A838" font-size="10">Courbe P-V</text>
+      <circle cx="340" cy="20" r="5" fill="#22c55e"/>
+      <text x="350" y="24" fill="#22c55e" font-size="10">MPP</text>
+    </svg>
+  </div>
+
+  <h3>6.2 Influence de la température</h3>
+  <p>La température affecte les performances d'un panneau PV de façon négative pour la puissance. Quand la température augmente :</p>
+  <ul class="styled-list">
+    <li><strong>Voc diminue</strong> significativement (≈ -2,3 mV/°C par cellule, soit -0,35 %/°C)</li>
+    <li><strong>Isc augmente</strong> légèrement (+0,05 %/°C)</li>
+    <li><strong>Pmax diminue</strong> globalement (≈ -0,35 à -0,45 %/°C)</li>
+  </ul>
+
+  <div class="formula">
+    P(T) = P_STC × [1 + β_P × (T_module − 25°C)]<br>
+    <span class="comment">// β_P ≈ -0,0040 /°C pour le silicium cristallin</span><br><br>
+    <span class="comment">// Exemple : panneau 300 Wc à 55°C en Haïti</span><br>
+    P(55) = 300 × [1 + (-0,0040) × (55 − 25)] = 300 × 0,88 = <span class="result">264 W</span>
+  </div>
+
+  <h3>6.3 Influence de l'irradiance</h3>
+  <p>L'irradiance affecte principalement le courant. Lorsque G diminue de moitié, Isc diminue de moitié environ. Voc diminue légèrement (relation logarithmique).</p>
+
+  <h3>6.4 Effet de l'ombrage (Shading)</h3>
+  <div class="callout warning">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Danger de l'ombrage partiel :</strong> Une seule cellule ombrée dans une chaîne série peut réduire la puissance de tout le string de 30 à 70 %. Les <strong>diodes bypass</strong> (généralement 3 par panneau de 60 cellules) permettent de court-circuiter les groupes de cellules ombrées et de limiter les pertes. Les points chauds (hotspots) peuvent endommager irrémédiablement le panneau.</div>
+  </div>
+
+  <div class="exercise">
+    <h4>Exercice 6.1 — Correction de puissance selon température</h4>
+    <p>Un panneau de 400 Wc (STC) est installé en Haïti. La température de la cellule est mesurée à 65°C. Le coefficient de température Pmax est de -0,39 %/°C. Calculez la puissance réelle produite.</p>
+    <div class="solution">
+      <strong>✅ SOLUTION CORRIGÉE</strong>
+      <p>ΔT = 65 − 25 = 40°C</p>
+      <p>Correction = -0,39 % × 40 = -15,6 %</p>
+      <p>P_réelle = 400 × (1 − 0,156) = 400 × 0,844 = <strong>337,6 W</strong></p>
+      <p>Perte due à la chaleur : 400 − 337,6 = <strong>62,4 W (15,6 %)</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 7
+     ============================ -->
+<section class="chapter" id="ch7">
+  <div class="chapter-number">Chapitre 07</div>
+  <h2>Composants d'un Système Photovoltaïque</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1497440001374-f26997328c1b?w=1200&q=80" alt="Composants système solaire">
+    <div class="img-caption">Figure 7.1 — Schéma d'un système photovoltaïque complet avec tous ses composants</div>
+  </div>
+
+  <h3>7.1 Régulateurs de charge</h3>
+  <p>Le régulateur de charge (ou contrôleur solaire) protège les batteries contre la surcharge et la décharge profonde. Il existe deux technologies principales :</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Critère</th><th>PWM</th><th>MPPT</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Principe</strong></td><td>Modulation de largeur d'impulsion</td><td>Suivi du point de puissance max</td></tr>
+        <tr><td><strong>Rendement</strong></td><td>70–75 %</td><td>93–97 %</td></tr>
+        <tr><td><strong>Gain énergétique</strong></td><td>Référence</td><td>+10 à +30 % vs PWM</td></tr>
+        <tr><td><strong>Coût</strong></td><td>Faible ($)</td><td>Moyen à élevé ($$–$$$)</td></tr>
+        <tr><td><strong>Tension PV max</strong></td><td>= tension batterie + quelques V</td><td>Jusqu'à 150 V ou plus</td></tr>
+        <tr><td><strong>Meilleure utilisation</strong></td><td>Petits systèmes &lt; 200 Wc</td><td>Systèmes &gt; 200 Wc, toutes tailles</td></tr>
+        <tr><td><strong>Adaptabilité V_panneau</strong></td><td>Limitée (Vpanneau ≈ Vbatterie)</td><td>Très flexible</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7.2 Batteries de stockage</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Type</th><th>Énergie massique</th><th>Cycles</th><th>DOD max</th><th>Coût</th><th>Particularité</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Plomb-acide</strong></td><td>30–40 Wh/kg</td><td>300–500</td><td>50 %</td><td>$ Bas</td><td>Entretien (ajout eau)</td></tr>
+        <tr><td><strong>AGM</strong></td><td>35–45 Wh/kg</td><td>500–800</td><td>50–60 %</td><td>$$ Moyen</td><td>Sans entretien</td></tr>
+        <tr><td><strong>Gel</strong></td><td>35–45 Wh/kg</td><td>600–1000</td><td>60 %</td><td>$$ Moyen</td><td>Haute chaleur OK</td></tr>
+        <tr><td><strong>Li-ion (NMC)</strong></td><td>150–200 Wh/kg</td><td>1500–3000</td><td>80–90 %</td><td>$$$ Élevé</td><td>Légère, haute énergie</td></tr>
+        <tr><td><strong>LiFePO4</strong></td><td>90–120 Wh/kg</td><td>3000–5000</td><td>80–100 %</td><td>$$$ Élevé</td><td>Très sûre, longue durée</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7.3 Onduleurs</h3>
+  <ul class="styled-list">
+    <li><strong>Onduleur Off-Grid (autonome) :</strong> Convertit le CC de la batterie en CA 120/220V. Inclut parfois un chargeur. Pour systèmes isolés.</li>
+    <li><strong>Onduleur On-Grid (réseau) :</strong> Synchronisé au réseau électrique. Injecte l'excédent au réseau. Arrêt automatique si le réseau tombe (anti-îlotage).</li>
+    <li><strong>Onduleur hybride :</strong> Gère à la fois le réseau, la batterie et les panneaux. MPPT intégré. Solution la plus flexible.</li>
+  </ul>
+
+  <h3>7.4 Protections électriques</h3>
+  <div class="callout danger">
+    <span class="callout-icon">🔴</span>
+    <div><strong>Sécurité critique :</strong> Les protections électriques ne sont jamais optionnelles. Un système sans protection adéquate représente un danger d'incendie, d'électrocution et d'endommagement des équipements.</div>
+  </div>
+  <ul class="styled-list">
+    <li><strong>Fusibles DC :</strong> Protection contre les surintensités côté panneaux (1 fusible par string)</li>
+    <li><strong>Disjoncteurs DC/AC :</strong> Coupure manuelle et protection surintensité</li>
+    <li><strong>Parafoudres (SPD) :</strong> Protection contre les surtensions de foudre (type 2 côté AC, type 1+2 côté DC)</li>
+    <li><strong>Mise à la terre :</strong> Mise à la terre des structures métalliques et des masses. Obligatoire.</li>
+    <li><strong>Diodes bypass :</strong> Protection des cellules contre les hotspots par ombrage partiel</li>
+  </ul>
+</section>
+
+<!-- ============================
+     CHAPTER 8
+     ============================ -->
+<section class="chapter" id="ch8">
+  <div class="chapter-number">Chapitre 08</div>
+  <h2>Types de Systèmes Photovoltaïques</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1200&q=80" alt="Système solaire hybride">
+    <div class="img-caption">Figure 8.1 — Système photovoltaïque hybride avec batterie et connexion réseau</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Critère</th><th>Off-Grid (Autonome)</th><th>On-Grid (Réseau)</th><th>Hybride</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Réseau électrique</strong></td><td>Non nécessaire</td><td>Obligatoire</td><td>Optionnel</td></tr>
+        <tr><td><strong>Batterie</strong></td><td>Indispensable</td><td>Non requise</td><td>Recommandée</td></tr>
+        <tr><td><strong>Continuité service</strong></td><td>Oui (si batteries ok)</td><td>Non (panne réseau = panne)</td><td>Oui</td></tr>
+        <tr><td><strong>Vente surplus</strong></td><td>Non</td><td>Oui (net metering)</td><td>Possible</td></tr>
+        <tr><td><strong>Complexité</strong></td><td>Moyenne</td><td>Simple</td><td>Élevée</td></tr>
+        <tr><td><strong>Coût relatif</strong></td><td>$$ (batteries coûteuses)</td><td>$ (le moins cher)</td><td>$$$ (le plus cher)</td></tr>
+        <tr><td><strong>Application type</strong></td><td>Rural, zones isolées, Haïti</td><td>Urbain, réseau stable</td><td>Urbain avec délestage</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>8.1 Système Off-Grid (Autonome)</h3>
+  <p>Un système autonome est totalement indépendant du réseau électrique. Il est composé de panneaux solaires, d'un régulateur MPPT, d'un parc de batteries et d'un onduleur autonome. Idéal pour l'<strong>électrification rurale en Haïti</strong> où le réseau BNED est insuffisant ou inexistant.</p>
+
+  <h3>8.2 Système On-Grid (Raccordé au réseau)</h3>
+  <p>Le système raccordé au réseau injecte l'énergie produite directement dans le réseau local ou public. En cas de production excédentaire, un compteur bidirectionnel enregistre les kWh injectés (net metering). Pas de batterie nécessaire, ce qui réduit le coût d'investissement.</p>
+
+  <h3>8.3 Système Hybride</h3>
+  <p>Le système hybride combine les avantages des deux précédents : il dispose de batteries pour assurer la continuité du service lors des pannes réseau, tout en restant connecté au réseau pour vendre les surplus ou se compléter en cas de besoin.</p>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div><strong>Recommandation pour Haïti :</strong> Vu l'instabilité du réseau BNED, le système <strong>hybride avec batterie LiFePO4</strong> est la solution optimale pour les installations résidentielles et commerciales urbaines. Pour les zones rurales éloignées, le système Off-Grid reste la seule option viable.</div>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 9
+     ============================ -->
+<section class="chapter" id="ch9">
+  <div class="chapter-number">Chapitre 09</div>
+  <h2>Dimensionnement d'une Installation Photovoltaïque</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1434494878577-86c23bcb06b9?w=1200&q=80" alt="Ingénieur avec tablette devant panneaux solaires">
+    <div class="img-caption">Figure 9.1 — Ingénieur réalisant le dimensionnement d'une installation solaire</div>
+  </div>
+
+  <h3>Méthodologie complète de dimensionnement</h3>
+
+  <h4>Étape 1 — Évaluation de la consommation énergétique</h4>
+  <p>Inventaire complet de tous les appareils électriques et calcul de la consommation journalière :</p>
+  <div class="formula">
+    E_j = Σ (P_i × t_i × FU_i)<br>
+    <span class="comment">// P_i = puissance de l'appareil [W]</span><br>
+    <span class="comment">// t_i = durée d'utilisation [h/j]</span><br>
+    <span class="comment">// FU_i = facteur d'utilisation (0 à 1)</span>
+  </div>
+
+  <h4>Étape 2 — Énergie totale à produire</h4>
+  <div class="formula">
+    E_pv = E_j / η_système<br>
+    <span class="comment">// η_système ≈ 0,70 à 0,80 (pertes câblage, régulateur, onduleur, batterie)</span>
+  </div>
+
+  <h4>Étape 3 — Dimensionnement des panneaux</h4>
+  <div class="formula">
+    N_panneaux = E_pv / (P_crête × PSH)<br>
+    <span class="comment">// P_crête = puissance d'un panneau [Wc]</span><br>
+    <span class="comment">// PSH = Peak Sun Hours = irradiation journalière [kWh/m²/j]</span>
+  </div>
+
+  <h4>Étape 4 — Dimensionnement des batteries</h4>
+  <div class="formula">
+    C_bat = (E_j × J_aut) / (V_bat × DOD × η_bat)<br>
+    <span class="comment">// J_aut = jours d'autonomie (2–5 jours typique)</span><br>
+    <span class="comment">// DOD = profondeur de décharge (0,5 plomb / 0,8 LiFePO4)</span><br>
+    <span class="comment">// η_bat = rendement batterie ≈ 0,85–0,95</span>
+  </div>
+
+  <h4>Étape 5 — Dimensionnement du régulateur MPPT</h4>
+  <div class="formula">
+    I_reg = (P_panneaux_totale / V_batterie) × 1,25<br>
+    <span class="comment">// ×1,25 : coefficient de sécurité 25 %</span>
+  </div>
+
+  <h4>Étape 6 — Dimensionnement de l'onduleur</h4>
+  <div class="formula">
+    P_onduleur ≥ P_max_simultanée × 1,20<br>
+    <span class="comment">// Tenir compte des pics de démarrage moteurs (×3–7)</span>
+  </div>
+
+  <h4>Étape 7 — Dimensionnement des câbles</h4>
+  <div class="formula">
+    S = (ρ × L × I) / (ΔU_max × cos φ)<br>
+    <span class="comment">// ρ_cuivre = 1,72 × 10⁻⁸ Ω·m | ρ_alu = 2,82 × 10⁻⁸ Ω·m</span><br>
+    <span class="comment">// ΔU_max : DC ≤ 1 %, AC ≤ 3 % de la tension nominale</span>
+  </div>
+
+  <div class="exercise">
+    <h4>Exercice 9.1 — Dimensionnement complet Off-Grid</h4>
+    <p>Dimensionner un système PV autonome pour une maison en Haïti avec les charges suivantes : 6 ampoules LED 12W (6h/j), 1 réfrigérateur 100W (24h/j, FU=0,35), 1 télévision 80W (5h/j), 2 ventilateurs 60W (8h/j), 1 chargeur téléphones 10W (3h/j). PSH = 5,5 h/j. Panneau : 400 Wc. Batterie 12V LiFePO4 (DOD 80%). Autonomie 2 jours.</p>
+    <div class="solution">
+      <strong>✅ SOLUTION CORRIGÉE</strong>
+      <p><strong>1. Consommation journalière :</strong></p>
+      <p>LED : 6 × 12 × 6 = 432 Wh | Réfrigérateur : 100 × 24 × 0,35 = 840 Wh</p>
+      <p>TV : 80 × 5 = 400 Wh | Ventilateurs : 2 × 60 × 8 = 960 Wh</p>
+      <p>Chargeurs : 10 × 3 = 30 Wh</p>
+      <p><strong>E_j = 432 + 840 + 400 + 960 + 30 = 2 662 Wh/j</strong></p>
+      <p><strong>2. Énergie PV nécessaire (η = 0,75) :</strong> E_pv = 2 662 / 0,75 = <strong>3 549 Wh/j</strong></p>
+      <p><strong>3. Panneaux :</strong> N = 3 549 / (400 × 5,5) = 3 549 / 2 200 = 1,61 → <strong>2 panneaux de 400 Wc</strong></p>
+      <p><strong>4. Batteries :</strong> C = (2 662 × 2) / (12 × 0,80 × 0,90) = 5 324 / 8,64 = 616 Ah → <strong>2 × 300 Ah en parallèle (= 600 Ah)</strong></p>
+      <p><strong>5. Régulateur :</strong> I = (800 / 12) × 1,25 = 83 A → <strong>Régulateur MPPT 100 A / 12V</strong></p>
+      <p><strong>6. Onduleur :</strong> P_max ≈ 12W×6 + 80 + 2×60 + 10 = 282 W (usage simultané réaliste) → <strong>Onduleur 1000 VA hybride</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 10
+     ============================ -->
+<section class="chapter" id="ch10">
+  <div class="chapter-number">Chapitre 10</div>
+  <h2>Installation Photovoltaïque</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1559302504-64aae6ca6b6d?w=1200&q=80" alt="Installateurs de panneaux solaires">
+    <div class="img-caption">Figure 10.1 — Installation de panneaux photovoltaïques sur toiture inclinée</div>
+  </div>
+
+  <h3>10.1 Orientation et inclinaison optimales</h3>
+  <p>Pour maximiser la production en Haïti (latitude ≈ 19° N) :</p>
+  <ul class="styled-list">
+    <li><strong>Orientation :</strong> Plein Sud géographique (azimut 180°) — règle générale en hémisphère Nord</li>
+    <li><strong>Inclinaison optimale annuelle :</strong> β_opt ≈ latitude ± 10° → <strong>15° à 25° en Haïti</strong></li>
+    <li><strong>Éviter les ombres :</strong> vérifier les masques solaires de 9h à 15h (soleil solaire) toute l'année</li>
+  </ul>
+
+  <div class="formula">
+    β_opt (été) = latitude − 15° → maximise production été<br>
+    β_opt (hiver) = latitude + 15° → maximise production hiver<br>
+    β_opt (annuel) = latitude → compromis optimal<br>
+    <span class="comment">// Pour Haïti : β ≈ 19°, recommandation : 15° à 20°</span>
+  </div>
+
+  <h3>10.2 Fixation et structure</h3>
+  <ul class="styled-list">
+    <li>Structures en aluminium anodisé ou acier galvanisé (résistance à la corrosion)</li>
+    <li>Vérifier la capacité portante de la toiture (charge permanente ~25 kg/m²)</li>
+    <li>Étanchéité des fixations traversantes (joints EPDM)</li>
+    <li>Résistance au vent (cyclones en Haïti → normes TH, vents 250 km/h)</li>
+  </ul>
+
+  <h3>10.3 Câblage et bonnes pratiques</h3>
+  <div class="callout warning">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Câbles solaires :</strong> Utiliser impérativement des câbles homologués PV (résistants UV, double isolation, 1000V DC, section minimale 4 mm² pour les strings). Ne jamais utiliser de câbles d'installation électrique standard en extérieur côté DC.</div>
+  </div>
+  <ul class="styled-list">
+    <li>Cheminement protégé des câbles (conduits PVC UV, chemin de câbles)</li>
+    <li>Connexions MC4 verrouillées et étanches (IP67)</li>
+    <li>Étiquetage de tous les circuits (câbles positifs rouge, négatifs noir)</li>
+    <li>Respect des polarités avant toute connexion</li>
+    <li>Test d'isolement avant mise en service (> 1 MΩ)</li>
+  </ul>
+</section>
+
+<!-- ============================
+     CHAPTER 11
+     ============================ -->
+<section class="chapter" id="ch11">
+  <div class="chapter-number">Chapitre 11</div>
+  <h2>Maintenance et Diagnostic</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1200&q=80" alt="Technicien inspectant panneau solaire">
+    <div class="img-caption">Figure 11.1 — Inspection et maintenance d'un parc photovoltaïque</div>
+  </div>
+
+  <h3>11.1 Maintenance préventive</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Fréquence</th><th>Action de maintenance</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Mensuel</strong></td><td>Relevé des données de production, vérification visuelle générale, comparaison aux valeurs attendues</td></tr>
+        <tr><td><strong>Semestriel</strong></td><td>Nettoyage des panneaux, vérification et serrage des connexions, test des protections électriques</td></tr>
+        <tr><td><strong>Annuel</strong></td><td>Inspection complète structure, mesure Voc et Isc de chaque string, test d'isolement, inspection thermographique IR</td></tr>
+        <tr><td><strong>3–5 ans</strong></td><td>Remplacement éventuel des fusibles DC, contrôle approfondi des batteries, vérification mise à la terre</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>11.2 Nettoyage des panneaux</h3>
+  <p>La poussière, la saleté et les fientes d'oiseaux peuvent réduire la production de 5 à 25 %. En Haïti, le nettoyage est recommandé tous les 2–3 mois en saison sèche.</p>
+  <div class="callout tip">
+    <span class="callout-icon">💧</span>
+    <div><strong>Méthode de nettoyage :</strong> Eau déminéralisée + brosse à poils doux. Éviter les abrasifs, les détergents agressifs. Nettoyer tôt le matin (panneaux froids). Ne jamais arroser à l'eau froide un panneau très chaud.</div>
+  </div>
+
+  <h3>11.3 Détection des défauts — Thermographie IR</h3>
+  <p>La thermographie infrarouge est la technique la plus efficace pour détecter les défauts sans démontage :</p>
+  <ul class="styled-list">
+    <li><strong>Point chaud (Hotspot) :</strong> cellule défectueuse ou ombragée → ΔT > 10°C</li>
+    <li><strong>Délamination :</strong> décollage de la couche d'encapsulation</li>
+    <li><strong>Connexion défectueuse :</strong> point chaud au niveau d'un connecteur</li>
+    <li><strong>Bypass activé :</strong> groupe de cellules plus froid que les autres</li>
+  </ul>
+
+  <h3>11.4 Étude de cas — Diagnostic d'une chute de production</h3>
+  <div class="exercise">
+    <h4>Cas réel : Baisse de production de 30 % constatée</h4>
+    <p>Un système de 2 kWc produit 25 % de moins que prévu depuis 3 mois. Décrire la procédure de diagnostic.</p>
+    <div class="solution">
+      <strong>✅ PROCÉDURE DIAGNOSTIQUE</strong>
+      <p>1. Vérifier les données météo : irradiation conforme aux prévisions ?</p>
+      <p>2. Inspection visuelle : ombrage nouveau (arbres, construction) ? Panneaux sales ? Dommages ?</p>
+      <p>3. Mesure Voc par string (multimètre) : valeur anormale → string défectueux</p>
+      <p>4. Mesure Isc par string (pince ampèremétrique) : courant faible → cellule défectueuse ou ombrage</p>
+      <p>5. Thermographie IR : localisation précise des hotspots</p>
+      <p>6. Vérification régulateur et onduleur (logs d'erreurs)</p>
+      <p><strong>Résultat typique :</strong> une diode bypass défectueuse ou 6 cellules ombrées par un obstacle invisible = solution : remplacement module ou élagage.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 12
+     ============================ -->
+<section class="chapter" id="ch12">
+  <div class="chapter-number">Chapitre 12</div>
+  <h2>Économie et Rentabilité</h2>
+
+  <div class="img-block">
+    <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200&q=80" alt="Analyse économique financière">
+    <div class="img-caption">Figure 12.1 — Analyse du retour sur investissement d'une installation solaire</div>
+  </div>
+
+  <h3>12.1 Structure des coûts</h3>
+  <ul class="styled-list">
+    <li><strong>CapEx (CAPEX) :</strong> Coût d'investissement initial — panneaux, régulateur, batteries, onduleur, câblage, structure, installation</li>
+    <li><strong>OpEx (OPEX) :</strong> Coûts d'exploitation — maintenance, assurance, remplacement batteries</li>
+    <li><strong>Coût moyen installation en Haïti :</strong> 1 500 à 2 500 USD/kWc (Off-Grid avec batterie)</li>
+  </ul>
+
+  <h3>12.2 Formules économiques</h3>
+  <div class="formula">
+    <span class="comment">// Retour sur Investissement (ROI)</span><br>
+    ROI = (Gains_annuels / Investissement_initial) × 100 %<br><br>
+    <span class="comment">// Temps de retour simple (Payback Period)</span><br>
+    PBP = Investissement_initial / Économies_annuelles [années]<br><br>
+    <span class="comment">// Coût Actualisé de l'Énergie (LCOE)</span><br>
+    LCOE = (CAPEX + Σ OPEX_t/(1+r)^t) / Σ E_t/(1+r)^t [USD/kWh]<br>
+    <span class="comment">// r = taux d'actualisation, t = années, E_t = production annuelle</span>
+  </div>
+
+  <h3>12.3 Exemple chiffré — Maison à Port-au-Prince</h3>
+  <div class="exercise">
+    <h4>Étude de rentabilité — Système 2 kWc Off-Grid</h4>
+    <p>Système 2 kWc en Haïti. Investissement initial : 4 500 USD. Production : 2 000 × 5,5 = 11 000 kWh/an. Économie vs groupe électrogène (diesel 0,35 USD/kWh) : 3 850 USD/an. Maintenance : 150 USD/an. Calculez le PBP et le LCOE sur 25 ans.</p>
+    <div class="solution">
+      <strong>✅ SOLUTION CORRIGÉE</strong>
+      <p>Économies nettes annuelles = 3 850 − 150 = <strong>3 700 USD/an</strong></p>
+      <p>PBP = 4 500 / 3 700 = <strong>1,2 ans</strong> (excellent en comparaison diesel!)</p>
+      <p>Économies totales sur 25 ans = 3 700 × 25 = 92 500 USD</p>
+      <p>LCOE ≈ (4 500 + 150 × 25) / (11 000 × 25) = 8 250 / 275 000 = <strong>0,030 USD/kWh</strong></p>
+      <p>→ 10× moins cher que le diesel (0,35 USD/kWh) !</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     CHAPTER 13
+     ============================ -->
+<section class="chapter" id="ch13">
+  <div class="chapter-number">Chapitre 13</div>
+  <h2>Applications Photovoltaïques</h2>
+
+  <div class="img-grid">
+    <div class="img-block">
+      <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80" alt="Résidentiel solaire">
+      <div class="img-caption">Fig 13.1 — Application résidentielle</div>
+    </div>
+    <div class="img-block">
+      <img src="https://images.unsplash.com/photo-1487875961445-47a00398c267?w=600&q=80" alt="Pompage solaire agricole">
+      <div class="img-caption">Fig 13.2 — Pompage solaire agricole</div>
+    </div>
+    <div class="img-block">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Installation industrielle">
+      <div class="img-caption">Fig 13.3 — Application industrielle</div>
+    </div>
+  </div>
+
+  <h3>13.1 Applications principales</h3>
+
+  <h4>🏠 Résidentiel</h4>
+  <p>Alimentation en électricité de maisons individuelles. En Haïti, c'est souvent la seule solution fiable face aux délestages chroniques du réseau BNED. Systèmes typiques : 500 Wc à 5 kWc.</p>
+
+  <h4>🏭 Industriel et Commercial</h4>
+  <p>Réduction de la facture électrique des entreprises. Systèmes de 10 kWc à plusieurs MWc. Retour sur investissement rapide (3–7 ans) grâce aux grandes consommations.</p>
+
+  <h4>🌾 Agriculture et Irrigation</h4>
+  <p>Pompage de l'eau pour l'irrigation des cultures et l'abreuvage des animaux. Particulièrement adapté dans les zones rurales d'Haïti (Artibonite, Plateau Central) où eau et électricité manquent.</p>
+
+  <h4>💧 Pompage solaire</h4>
+  <p>Le pompage solaire direct (sans batterie) est la solution la plus économique pour l'irrigation : la pompe fonctionne quand le soleil brille, l'eau est stockée dans un réservoir surélevé. Systèmes de 0,5 à 30 kW.</p>
+
+  <h4>💡 Éclairage public solaire</h4>
+  <p>Lampadaires autonomes avec panneau, batterie LiFePO4 et LED. Durée de vie 10+ ans, installation simple, aucun réseau nécessaire. Idéal pour les routes et espaces publics en Haïti.</p>
+
+  <h4>📡 Télécommunications</h4>
+  <p>Alimentation des stations de base GSM/4G, relais radio, systèmes météo, balises maritimes. L'énergie solaire est souvent la seule option en site isolé.</p>
+
+  <h4>🏘️ Électrification rurale</h4>
+  <p>Micro-réseaux solaires (Solar Microgrids) alimentant des villages entiers. 20–200 kWc avec système de stockage et distribution basse tension. Permet l'accès à l'eau potable, la réfrigération médicale et l'éducation numérique.</p>
+
+  <div class="callout tip">
+    <span class="callout-icon">🇭🇹</span>
+    <div><strong>Priorités pour Haïti :</strong> L'electrification rurale solaire, le pompage solaire pour l'agriculture et l'eau potable, et les systèmes résidentiels off-grid représentent les applications à plus fort impact social et économique pour le développement durable d'Haïti.</div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div style="max-width:800px;margin:0 auto;">
+    <div style="font-size:2rem;margin-bottom:12px;">☀️</div>
+    <p><strong>Carlos Yfrazin</strong></p>
+    <p style="margin:8px 0;">Mentor en Robotique &amp; Intelligence Artificielle · Ingénieur Électricien · Ingénieur Chimiste</p>
+    <p style="margin:16px 0;opacity:0.4;">——————————————————————————————</p>
+    <p>Cours Universitaire — Systèmes Photovoltaïques</p>
+    <p style="margin-top:8px;opacity:0.5;">© 2025 Carlos Yfrazin — Tous droits réservés · Usage éducatif</p>
+  </div>
+</footer>
+
+<script>
+// Active nav highlighting on scroll
+const chapters = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-chapter');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + entry.target.id) {
+          link.classList.add('active');
+        }
+      });
+    }
+  });
+}, { threshold: 0.2 });
+
+chapters.forEach(ch => observer.observe(ch));
+</script>
+
+</body>
+</html>
